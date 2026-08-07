@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------- discord
+discord:
+  channel_id: 123456789012345678   # right-click channel > Copy Channel ID
+  # token: put it in the DISCORD_TOKEN env var instead of here
+
+prefix: "!"
+db_path: "deals.db"
+poll_seconds: 300          # 5 min. Don't go below 60.
+comp_window_days: 45       # how far back comps stay relevant
+alert_unpriced: true       # post link-only alerts when no price is shown
+warmup_first_run: true     # first poll builds the baseline silently
+
+# ---------------------------------------------------------------- sources
+sources:
+  # Carousell / OLX PH via an Apify actor.
+  - name: carousell
+    type: apify
+    enabled: false
+    token: "apify_api_xxx"
+    actor_id: "devcake/carousell-scraper"
+    run_input:
+      country: "PH"
+      searchQueries: ["iphone 13", "rtx 3060", "airpods pro"]
+      maxItems: 100
+
+  # Facebook Marketplace via a paid listings provider.
+  # Ask for a live Metro Manila sample BEFORE you subscribe.
+  - name: facebook
+    type: http_provider
+    enabled: false
+    base_url: "https://api.example-provider.com/v1/marketplace/search"
+    api_key: "your_key"
+    auth_header: "Authorization"
+    auth_scheme: "Bearer"
+    results_path: "data"       # where the array lives in the JSON response
+    params:
+      query: "iphone 13"
+      location: "Manila, Philippines"
+      radius_km: 40
+
+  # Local ingest. Append one JSON object per line and the bot picks it up.
+  - name: facebook
+    type: jsonl_inbox
+    enabled: true
+    path: "inbox/facebook.jsonl"
+    consume: true
+
+# ---------------------------------------------------------------- watchlist
+# Only add models you can actually price and flip. 5 good entries beat 50 bad.
+watchlist:
+  - key: iphone13
+    label: "iPhone 13 128GB"
+    any: ["iphone 13", "iphone13"]
+    none: ["mini", "pro", "case", "cover", "screen", "for parts", "defective",
+           "cracked", "icloud", "locked", "swap", "replica", "clone"]
+    floor: 12000
+    ceiling: 40000
+    min_comps: 6
+    deal_pct: 0.18
+    steal_pct: 0.30
+
+  - key: rtx3060
+    label: "RTX 3060 12GB"
+    any: ["rtx 3060", "rtx3060", "3060 12gb"]
+    none: ["3060 ti", "3060ti", "laptop", "for parts", "defective", "no display"]
+    floor: 5000
+    ceiling: 20000
+
+  - key: airpodspro2
+    label: "AirPods Pro 2"
+    any: ["airpods pro 2", "airpods pro gen 2", "airpods pro 2nd"]
+    none: ["case only", "replica", "clone", "oem", "1:1", "left only", "right only"]
+    floor: 3000
+    ceiling: 16000

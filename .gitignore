@@ -1,0 +1,27 @@
+# dependencies
+node_modules
+.venv
+
+# build output
+dist
+*.tsbuildinfo
+
+# secrets — never commit these
+.env
+.env.local
+.env.*.local
+supabase/.temp
+supabase/.branches
+
+# the legacy bot's working config; config.example.yaml is the one to share
+legacy-bot/config.yaml
+legacy-bot/deals.db
+legacy-bot/inbox/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.local
